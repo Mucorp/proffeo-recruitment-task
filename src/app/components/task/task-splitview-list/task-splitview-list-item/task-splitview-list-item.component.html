@@ -17,8 +17,9 @@
           class="h-6! w-6! text-[24px]!"
         ></mat-icon>
       </div>
+      @if (task().priority || task().location?.()?.name || task().subtasksCount) {
       <div class="flex gap-2 justify-between min-h-12 max-h-12 align-center mt-3">
-        <div class="hidden lg:flex items-center w-[45%] grow gap-1">
+        <div class="lg:flex items-center w-[45%] grow gap-1">
           @if (task().subtasksCount > 0) {
             <div
               (click)="showSubtasks.set(!showSubtasks()); $event.stopPropagation()"
@@ -33,16 +34,16 @@
               <p class="text-sm">{{ task().subtasksCount }}</p>
             </div>
           }
+          @if (task().location?.()?.name) {
           <div class="flex">
-            @if (task().location?.()?.name) {
               <mat-icon
                 fontIcon="location_on"
                 class="h-[18px]! w-[18px]! text-[18px]! opacity-50"
               />
 
               <p class="text-sm w-full line-clamp-2">{{ task().location?.()?.name }}</p>
-            }
-          </div>
+            </div>
+          }
         </div>
 
         @if (avatarUrl() && !imgError()) {
@@ -53,7 +54,7 @@
           />
         }
       </div>
-
+    }
       <div class="flex items-center gap-2">
         @if (task().priority !== TaskPriority.NORMAL) {
           <proffeo-task-priority-select
@@ -98,7 +99,9 @@
       }
     </div>
   }
-} @else {
+} 
+
+@else {
   <!-- DESKTOP / RESPONSYWKA PELNEJ LISTY -->
 
   <div class="flex flex-col gap-2 lg:gap-2 rounded-md">
@@ -141,97 +144,97 @@
             <div class="flex gap-2 justify-between items-center">
               <!--            TYTUŁ-->
               <p class="line-clamp-1 text-start w-full">
-                {{ task().name }}
+                {{ task().name }} 
               </p>
               <p class="font-light text-xs hidden whitespace-nowrap max-sm:block">
                 {{ task().taskType().code + '-' + task().taskNumber }}
               </p>
             </div>
-
-            <div class="flex w-full truncate gap-1">
+  <div class="flex items-center gap-3 flex-wrap">
+                @if (!isMobile()) {
+                  @if (task().subtasksCount > 0) {
+                    <div
+                      (click)="showSubtasks.set(!showSubtasks()); $event.stopPropagation()"
+                      [ngClass]="{ 'bg-accent text-white': showSubtasks() }"
+                      class="flex items-center gap-1 border-default border-2! border-slate-200 px-1.5 py-0.5"
+                    >
+                      <mat-icon
+                        [ngClass]="{ 'text-white! opacity-100': showSubtasks() }"
+                        fontIcon="subdirectory_arrow_right"
+                        class="h-[18px]! w-[18px]! text-[18px]! opacity-50"
+                      ></mat-icon>
+                      <p class="text-sm">{{ task().subtasksCount }}</p>
+                    </div>
+                  }
+                  <proffeo-task-status-select
+                    (click)="$event.stopPropagation()"
+                    (statusSelected)="statusChanged.emit({ status: $event, task: task() })"
+                    [mode]="TaskStatusSelectEnum.DOTS"
+                    [taskStatus]="task().status"
+                    [small]="true"
+                    [readonly]="false"
+                  ></proffeo-task-status-select>
+                  @if (task().priority !== TaskPriority.NORMAL) {
+                    <proffeo-task-priority-select
+                      (click)="$event.stopPropagation()"
+                      (prioritySelected)="priorityChanged.emit({ priority: $event, task: task() })"
+                      [taskPriority]="task().priority"
+                      [readonly]="true"
+                    ></proffeo-task-priority-select>
+                  }
+                  @if (task().location?.()?.name) {
+                    <div class="items-center gap-1">
+                      <mat-icon
+                        fontIcon="location_on"
+                        class="icon-sm opacity-50"
+                      ></mat-icon>
+                      <span class="text-start truncate w-full">
+                        {{ task().location().name }} 
+                      </span>
+                    </div>
+                  }
+                  <!-- <div class="flex items-center gap-1">
+                    <proffeo-task-type-select
+                      (taskTypeSelected)="taskTypeSelected.emit({ type: $event, task: task() })"
+                      [small]="true"
+                      [readonly]="true"
+                      [activeTaskType]="task().taskType()"
+                      [taskTypes]="taskTypes()"
+                      [taskNumber]="task().taskNumber"
+                    ></proffeo-task-type-select>
+                  </div> -->
+                }
+                <div class="hidden max-sm:flex justify-between gap-4 w-full">
+                  <p class="line-clamp-2 text-left text-xs font-light">
+                    {{ task().description | stripHtml }}
+                  </p>
+  
+                  <div>
+                    @if (!imgError()) {
+                      <img
+                        (error)="imgError.set(true)"
+                        [src]="avatarUrl()"
+                        class="object-cover h-full aspect-square max-w-12"
+                      />
+                    } @else {
+                      <div class="flex h-full min-w-12 min-h-12 items-center justify-center bg-gray-100">
+                        <mat-icon
+                          fontIcon="photo_camera"
+                          class="text-gray-400 text-[30px]"
+                        ></mat-icon>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            <div class="flex truncate gap-1">
               @for (tag of tags(); track tag) {
                 <proffeo-tag
                   [tag]="tag"
                   class="max-sm:hidden"
                 ></proffeo-tag>
               }
-            </div>
-            <div class="flex items-center gap-3 flex-wrap">
-              @if (!isMobile()) {
-                @if (task().subtasksCount > 0) {
-                  <div
-                    (click)="showSubtasks.set(!showSubtasks()); $event.stopPropagation()"
-                    [ngClass]="{ 'bg-accent text-white': showSubtasks() }"
-                    class="flex items-center gap-1 border-default border-2! border-slate-200 px-1.5 py-0.5"
-                  >
-                    <mat-icon
-                      [ngClass]="{ 'text-white! opacity-100': showSubtasks() }"
-                      fontIcon="subdirectory_arrow_right"
-                      class="h-[18px]! w-[18px]! text-[18px]! opacity-50"
-                    ></mat-icon>
-                    <p class="text-sm">{{ task().subtasksCount }}</p>
-                  </div>
-                }
-                <proffeo-task-status-select
-                  (click)="$event.stopPropagation()"
-                  (statusSelected)="statusChanged.emit({ status: $event, task: task() })"
-                  [mode]="TaskStatusSelectEnum.DOTS"
-                  [taskStatus]="task().status"
-                  [small]="true"
-                  [readonly]="false"
-                ></proffeo-task-status-select>
-                @if (task().priority !== TaskPriority.NORMAL) {
-                  <proffeo-task-priority-select
-                    (click)="$event.stopPropagation()"
-                    (prioritySelected)="priorityChanged.emit({ priority: $event, task: task() })"
-                    [taskPriority]="task().priority"
-                    [readonly]="true"
-                  ></proffeo-task-priority-select>
-                }
-                @if (task().location?.()?.name) {
-                  <div class="items-center gap-1">
-                    <mat-icon
-                      fontIcon="location_on"
-                      class="icon-sm opacity-50"
-                    ></mat-icon>
-                    <span class="text-start truncate w-full">
-                      {{ task().location().name }}
-                    </span>
-                  </div>
-                }
-                <div class="flex items-center gap-1">
-                  <proffeo-task-type-select
-                    (taskTypeSelected)="taskTypeSelected.emit({ type: $event, task: task() })"
-                    [small]="true"
-                    [readonly]="true"
-                    [activeTaskType]="task().taskType()"
-                    [taskTypes]="taskTypes()"
-                    [taskNumber]="task().taskNumber"
-                  ></proffeo-task-type-select>
-                </div>
-              }
-              <div class="hidden max-sm:flex justify-between gap-4 w-full">
-                <p class="line-clamp-2 text-left text-xs font-light">
-                  {{ task().description | stripHtml }}
-                </p>
-
-                <div>
-                  @if (!imgError()) {
-                    <img
-                      (error)="imgError.set(true)"
-                      [src]="avatarUrl()"
-                      class="object-cover h-full aspect-square max-w-12"
-                    />
-                  } @else {
-                    <div class="flex h-full min-w-12 min-h-12 items-center justify-center bg-gray-100">
-                      <mat-icon
-                        fontIcon="photo_camera"
-                        class="text-gray-400 text-[30px]"
-                      ></mat-icon>
-                    </div>
-                  }
-                </div>
-              </div>
+            
             </div>
             <div class="hidden max-sm:flex justify-between w-full gap-2 my-2">
               <div class="flex gap-2">
